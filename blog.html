@@ -143,53 +143,7 @@ footer{border-top:1px solid var(--rule);background:var(--cream);margin-top:4rem}
   "name": "SafeRR AI Lab Research Blog",
   "url": "https://amrit-singh-bedi.github.io/blog.html",
   "description": "Research articles from Amrit Singh Bedi and the SafeRR AI Lab at UCF on AI safety, alignment, reinforcement learning, and weight-space programming.",
-  "blogPost": [
-    {
-      "@type": "BlogPosting",
-      "headline": "Can Weight-Space Edits Replace Safety Fine-Tuning?",
-      "url": "https://amrit-singh-bedi.github.io/blog-safety-alignment.html",
-      "description": "We compare direct weight edits with safety fine-tuning on Gemma, Qwen, and Llama, and test whether a targeted round of fine-tuning can close the gaps left by editing.",
-      "author": [
-        {
-          "@type": "Person",
-          "name": "Adeel Yousaf",
-          "url": "https://adeelyousaf.github.io/"
-        },
-        {
-          "@type": "Person",
-          "name": "Utsav Singh",
-          "url": "https://utsavz.github.io/"
-        },
-        {
-          "@type": "Person",
-          "name": "Jivjot Singh",
-          "url": "https://scholar.google.com/citations?user=xoYEpv8AAAAJ&hl=en"
-        },
-        {
-          "@type": "Person",
-          "name": "Anirudh Narayan Devanathan",
-          "url": "https://openreview.net/profile?id=~Anirudh_Narayan_Devanathan1"
-        },
-        {
-          "@type": "Person",
-          "name": "Gabriel Garcia",
-          "url": "https://openreview.net/profile?id=~Gabriel_Garcia1"
-        },
-        {
-          "@type": "Person",
-          "name": "Mubarak Shah",
-          "url": "https://scholar.google.com/citations?hl=en&user=p8gsO3gAAAAJ"
-        },
-        {
-          "@type": "Person",
-          "name": "Amrit Singh Bedi",
-          "url": "https://amrit-singh-bedi.github.io/"
-        }
-      ],
-      "datePublished": "2026-11-29",
-      "image": "https://amrit-singh-bedi.github.io/blog-assets/wsp/safety-alignment.png"
-    }
-  ]
+  "blogPost": []
 }
   </script>
 </head>
@@ -203,61 +157,10 @@ footer{border-top:1px solid var(--rule);background:var(--cream);margin-top:4rem}
 </header>
 <main id="main-content" tabindex="-1">
   <div class="page-head"><h1>Blog</h1></div>
-  <form id="blog-search" class="blog-search" role="search" aria-label="Search blog articles" hidden>
-    <label for="blog-query">Search articles</label>
-    <input id="blog-query" name="q" type="search" placeholder="Search topics or model names…" autocomplete="off" aria-controls="blog-articles" aria-describedby="search-status">
-    <p id="search-status" role="status" aria-live="polite" aria-atomic="true"></p>
-  </form>
-  <ul id="blog-articles" class="blog-list">
-    <li class="blog-entry" data-keywords="WSP weight-space programming safety SFT multimodal alignment Gemma Qwen Llama VLGuard FigStep MM-SafetyBench MOSSBench supervised fine-tuning over-refusal">
-      <article>
-        <h2><a href="blog-safety-alignment.html">Can Weight-Space Edits Replace Safety Fine-Tuning?</a></h2>
-        <p>We compare direct weight edits with safety fine-tuning on Gemma, Qwen, and Llama, and test whether a targeted round of fine-tuning can close the gaps left by editing.</p>
-        <a class="read-link" href="blog-safety-alignment.html">Read article →</a>
-      </article>
-    </li>
-  </ul>
+  <p>There are no published articles at the moment.</p>
 </main>
 <footer>
   <div class="footer-inner"><p>© 2026 Amrit Singh Bedi &nbsp;·&nbsp; University of Central Florida</p></div>
 </footer>
-<script data-source="blog-assets/search.js">
-'use strict';
-
-// Filter the rendered entries so new posts are searchable without a separate index.
-const searchForm = document.querySelector('#blog-search');
-const searchInput = document.querySelector('#blog-query');
-const searchStatus = document.querySelector('#search-status');
-const entries = [...document.querySelectorAll('.blog-entry')];
-
-const normalize = value => value.normalize('NFKD').replace(/\p{M}/gu, '').toLocaleLowerCase();
-const searchableEntries = entries.map(entry => ({
-  entry,
-  text: normalize(`${entry.textContent} ${entry.dataset.keywords || ''}`)
-}));
-
-function filterArticles() {
-  const terms = normalize(searchInput.value).trim().split(/\s+/).filter(Boolean);
-  let count = 0;
-  for (const {entry, text} of searchableEntries) {
-    entry.hidden = !terms.every(term => text.includes(term));
-    if (!entry.hidden) count++;
-  }
-  searchStatus.textContent = count === 0
-    ? 'No matching articles. Try another topic or clear the search.'
-    : `${count} ${count === 1 ? 'article' : 'articles'}${terms.length ? ' found' : ''}.`;
-}
-
-searchForm.hidden = false;
-searchForm.addEventListener('submit', event => event.preventDefault());
-searchInput.addEventListener('input', filterArticles);
-searchInput.addEventListener('keydown', event => {
-  if (event.key === 'Escape') {
-    searchInput.value = '';
-    filterArticles();
-  }
-});
-filterArticles();
-</script>
 </body>
 </html>
