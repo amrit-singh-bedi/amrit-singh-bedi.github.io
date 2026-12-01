@@ -24,8 +24,8 @@ authors:
 *On the Safety Implications of Weight-Space Programming for Multimodal LLMs*
 {: .subtitle}
 
-Institute of Artificial Intelligence, University of Central Florida  
-November 29, 2026
+[Authors](#team), Institute of Artificial Intelligence, University of Central Florida  
+November 30, 2026
 {: .affiliation}
 
 > **TL;DR.** We investigate weight-space programming (WSP) for improving multimodal safety through direct weight edits, without backpropagation through the target model. Across three open-weight models, WSP reduced harmful compliance relative to the original checkpoints and produced less over-refusal than our safety SFT baseline, with trade-offs that varied by model. The WSP agent generated examples to diagnose failures and guide edits, but omissions left gaps in safety coverage. A Llama follow-up suggests WSP can also provide a useful initialization for targeted SFT. Reversing the objective showed that WSP can substantially weaken existing safeguards while preserving measured utility. Together, these findings motivate studying WSP both as a tool for improving MLLM safety alignment and as a way to assess how well that alignment withstands modification after an open-weight release.
