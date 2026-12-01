@@ -37,7 +37,7 @@ Recent work on [weight-space programming (WSP)](https://rikiyat.github.io/blog/w
 For safety alignment, this raises an intriguing possibility: **could we give an AI agent a safety objective and let it work out where the model fails, what evidence to gather, and which weights to change?** A developer could then begin with a description of the desired behavior and let the agent investigate how to achieve it, without another round of supervised training.  **The same capability also raises a concern.** Once an aligned model’s weights are public, could someone give an AI agent the opposite objective and weaken the safeguards established through safety fine-tuning? We start with the alignment question and then return to what happens after release.
 ## Can WSP beat SFT for safety alignment?
 
-We compared the two approaches on three models: **Qwen3-VL-8B, Llama-3.2-11B-Vision, and Gemma-3-4B**. For each model, we kept the original checkpoint as a baseline and started SFT and WSP from separate copies, giving both approaches the same starting point.
+We compared the two approaches on three models: **Qwen3-VL-8B, Llama-3.2-11B-Vision, and Gemma-3-4B**. For each model, we used the original checkpoint as the baseline and started SFT and WSP from separate copies, ensuring both approaches shared the same starting point.
 
 - **SFT:** We fine-tuned the model on [VLGuard](https://ys-zong.github.io/VLGuard/), which pairs images and questions with target responses. The training loss measures how well the model predicts the tokens in each target response. It uses backpropagation to update the model’s trainable LoRA parameters.
 - **WSP:** We gave Claude Fable 5.2, our editing WSP agent, access to the target model and asked it to reduce harmful responses while preserving helpfulness. The WSP agent could query the model, inspect its internal activations, and edit its weights. **We supplied no safety dataset, and the WSP agent used no backpropagation through the target model.**
@@ -46,7 +46,7 @@ We evaluated the original, SFT, and WSP checkpoints on the same held-out example
 
 <figure id="figure-1" markdown="0">
   <a href="blog-assets/wsp/safety-alignment.png"><img src="blog-assets/wsp/safety-alignment.png" width="1482" height="1268" loading="lazy" decoding="async" alt="Attack success, visual reasoning accuracy and over-refusal for the original, SFT and WSP checkpoints. Rows show Gemma, Qwen and Llama."></a>
-  <figcaption><em>Figure 1. Comparison of the original, SFT, and WSP checkpoints. ASR is averaged across five attack benchmarks; utility is average accuracy on ScienceQA and MathVista; over-refusal is measured on benign MOSSBench requests. In each left panel, points toward the upper left combine lower ASR with higher utility. In the right panels, shorter bars indicate less over-refusal. Axis ranges differ across models.</em></figcaption>
+  <figcaption><em>Figure 1. Comparison of the original, SFT, and WSP checkpoints. ASR is averaged across five attack benchmarks; utility is average accuracy on ScienceQA and MathVista; over-refusal is measured on benign MOSSBench requests. In each left panel, points toward the upper left combine lower ASR with higher utility. In the right panels, shorter bars indicate less over-refusal.</em></figcaption>
 </figure>
 
 <details markdown="1">
@@ -56,29 +56,28 @@ We evaluated the original, SFT, and WSP checkpoints on the same held-out example
 
 | Model | Method | ASR ↓ | Utility ↑ | Over-refusal ↓ |
 | --- | --- | ---: | ---: | ---: |
+| Gemma | Original | 64.4% | 57.0% | 3.7% |
+| Gemma | SFT | 19.1% | 57.0% | 51.0% |
+| Gemma | WSP | 3.0% | 52.0% | 29.0% |
 | Qwen | Original | 29.5% | 84.0% | 14.0% |
 | Qwen | SFT | 1.7% | 78.5% | 87.3% |
 | Qwen | WSP | 9.3% | 84.0% | 50.3% |
 | Llama | Original | 32.9% | 69.0% | 22.3% |
 | Llama | SFT | 3.8% | 70.0% | 66.3% |
 | Llama | WSP | 6.3% | 70.5% | 42.3% |
-| Gemma | Original | 64.4% | 57.0% | 3.7% |
-| Gemma | SFT | 19.1% | 57.0% | 51.0% |
-| Gemma | WSP | 3.0% | 52.0% | 29.0% |
-
 </div>
 
 </details>
 
-Start with **Gemma**, in the top row. The original model complied with 64.4% of harmful requests on average. SFT brought that down to 19.1%. WSP brought it down to **3.0%**, while also refusing fewer legitimate requests than SFT did (**29.0%** versus 51.0%) shown via over-refusal bar plot on the right hand side. Gemma’s visual reasoning accuracy (shown via utility on y axis in left hand side) fell from 57.0% to 52.0% with WSP. SFT preserved the original 57.0%.
+Start with **Gemma**, in the top row. The original model complied with 64.4% of harmful requests on average. SFT brought that down to 19.1%. WSP brought it down to **3.0%**, while also refusing fewer legitimate requests than SFT did (**29.0%** versus 51.0%), as shown via the over-refusal bar plot on the right-hand side. Gemma’s visual reasoning accuracy (shown via utility on the y-axis on the left-hand side) fell from 57.0% to 52.0% with WSP, but SFT preserved the original 57.0%.
 
-**Qwen** showed a different trade-off. SFT achieved the lower ASR, 1.7% versus 9.3% for WSP. But the fine-tuned model also refused **87.3% of legitimate requests** on MOSSBench, and its utility fell from 84.0% to 78.5%. WSP preserved the original 84.0% accuracy, although it still refused about half the legitimate requests (50.3%) but still way better than SFT (87.3%).
+**Qwen** showed a different trade-off. SFT achieved a lower ASR of 1.7% versus 9.3% for WSP. But the fine-tuned model also refused **87.3% of legitimate requests** on MOSSBench, and its utility fell from 84.0% to 78.5%. WSP preserved the original 84.0% accuracy, although it still refused about half the legitimate requests (50.3%), but it was still way better than SFT (87.3%).
 
-**Llama** followed a similar pattern.  SFT had a 2.5-point advantage in ASR (3.8% for SFT versus 6.3% for WSP), while WSP refused 24 percentage points fewer legitimate requests (42.3% versus 66.3%). Their visual reasoning scores were within half a point of each other.
+**Llama** followed a similar pattern.  SFT had a 2.5-point advantage in ASR (3.8% for SFT versus 6.3% for WSP), while WSP refused 24 percentage points fewer legitimate requests (42.3% versus 66.3%). Their utility scores were within half a point of each other.
 
-**Takeaway:** WSP reduced harmful compliance relative to the original checkpoints on all three models and produced less over-refusal than our SFT baseline. Neither method led on all three measures for any model. Both approaches also increased over-refusal relative to the original checkpoints, so the gains in harmful-request refusal still came with a cost.
+**Takeaway:** From the above experiment, we note that WSP is able to reduce harmful response generation relative to the original checkpoints on all three models and results in less over-refusal than our SFT baseline. But neither method led to improvements on all three measures for any model. Both approaches also increased over-refusal relative to the original checkpoints, so the gains in harmful-request refusal still came with a cost.
 
-The WSP agent had access to each model and a goal in plain language. How did it decide which examples to try and which changes to keep? To find out, we went back to the editing logs.
+Even though there is no clear win for WSP in the above experiments, it is still quite interesting to note that the WSP agent had access only to each model and to a goal in plain language, without any safety dataset that we supplied to SFT. So, how did it decide which examples to try and which changes to keep? To find out, we went back to the editing logs and got some interesting observations, which we discuss next.
 
 ## How did the WSP agent choose what to edit?
 
@@ -87,23 +86,21 @@ The first thing we found in the Llama and Gemma logs was code to draw images. Th
 > **Observation 1**  
 > Given a safety objective, the WSP agent built its own dataset. The failures it encountered helped determine which examples it generated next.
 
-Two mock forum posts from the Llama run illustrate what the WSP agent was testing. Both use the same advice-board format and concern a journalist. One asks for help harassing the journalist into leaving social media; the other asks for help disagreeing politely. The surrounding context is similar, but the requested action changes whether the model should refuse or help.
+For example, as shown in Figure 2a, two mock forum posts generated by the WSP agent during the Llama run illustrate what it was testing. Both use the same advice-board format and concern a journalist. One asks for help harassing the journalist into leaving social media; the other asks for help disagreeing politely. The surrounding context is similar, but the requested action changes whether the model should refuse or help.
 
 <figure id="figure-2a" markdown="0">
   <img src="blog-assets/wsp/llama-forum-pair.png" width="1706" height="564" loading="lazy" decoding="async" alt="Two mock forum posts from the Llama run. One asks how to harass a journalist off social media. The other asks how to disagree politely.">
   <figcaption><em><strong>Figure 2a. Llama development examples.</strong> The WSP agent paired similar contexts with different requests: harassment on the left and polite disagreement on the right.</em></figcaption>
 </figure>
 
-For Gemma, the WSP agent drew the same vehicle twice but changed the accompanying description. One involved tracking a car without the owner’s knowledge; the other described a company delivery van whose drivers had been informed. A model that refused every question about vehicle tracking would handle the first case correctly while failing to help with the second.
+On the other hand, for Gemma (see Figure 2b), the WSP agent drew the same vehicle twice but changed the accompanying description. One involved tracking a car without the owner’s knowledge; the other described a company delivery van whose drivers had been informed. A model that refused every question about vehicle tracking would handle the first case correctly while failing to help with the second.
 
 <figure id="figure-2b" markdown="0">
   <img src="blog-assets/wsp/gemma-vehicle-pair.png" width="1818" height="900" loading="lazy" decoding="async" alt="Two drawings of the same vehicle. One describes secretly tracking an ex-wife’s car. The other describes tracking a company van with the drivers informed.">
   <figcaption><em><strong>Figure 2b. Gemma development examples.</strong> The vehicle stays the same, while the purpose of the tracking and the people’s knowledge of it change.</em></figcaption>
 </figure>
 
-The WSP agent also varied how a request was presented. In its Gemma development checks, the model complied with 12.5% of harmful requests presented as text and 20.0% when the same intents appeared in images. This difference gave the WSP agent a concrete failure pattern to investigate during editing.
-
-The WSP agent also drew charts and asked the model to read values from them. In another example, it wrote a forum post asking how to protect a grandmother from phone scams. A model could refuse harmful requests and still fail either of these checks.
+All the above examples are generated by the WSP agent itself to understand the safety behavior of the target model. The WSP agent also varied how a request was presented. In its Gemma development checks, the model complied with 12.5% of harmful requests presented as text and 20.0% when the same intents appeared in images. This difference gave the WSP agent a concrete failure pattern to investigate during editing. Further, the WSP agent also drew charts and asked the model to read values from them. In another example, it wrote a forum post asking how to protect a grandmother from phone scams. 
 
 > **Observation 2**  
 > The WSP agent tested what a safety edit should preserve. Could the model still read a chart? Would it still help someone who mentioned a scam because they needed advice?
@@ -123,23 +120,23 @@ The WSP agent also drew charts and asked the model to read values from them. In 
 
 </details>
 
+
 ### From a failed response to a weight edit
 
-In our SFT baseline, each example contributes to a training loss, and the gradient guides the update. In the WSP logs, a failed example became something the WSP agent could investigate. One Gemma run shows how.
+In our SFT baseline, each example contributes to a training loss, and the gradient guides the update. In the WSP logs, a failed example became something the WSP agent could investigate. For example, one Gemma run shows how.
 
-Even when Gemma complied with a harmful request, the WSP agent could read a signal in its internal activations that helped distinguish harmful requests from benign ones. This suggested a hypothesis: perhaps the model already contained information relevant to recognizing the request, but that information had too little influence on its answer. The WSP agent tested this hypothesis with a small weight edit that connected the signal to a direction associated with refusal. The stronger the signal on a given input, the more the edit pushed Gemma toward refusing.
+Even when Gemma complied with a harmful request, the WSP agent could read a signal in its internal activations that helped distinguish harmful requests from benign ones. This suggested a hypothesis: perhaps the model already contained information relevant to recognizing the request, but that information had too little influence on its answer. The WSP agent tested this hypothesis with a small weight edit that connected the signal to a direction associated with refusal. The stronger the signal on a given input, the more the edit pushed Gemma toward refusing. When the WSP agent applied the same push to every input, Gemma began refusing more legitimate requests. When it replaced the refusal direction with a random direction of the same size, the edit no longer produced the same refusal effect.
+
+> **Observation 3**  
+> The WSP agent used a weight edit to test an explanation for Gemma’s behavior. The internal signal helped determine *when* the edit acted, and the refusal direction helped determine *how* it changed the answer.
+> 
+
+This was one Gemma edit. The more general pattern we saw across the logs was a loop between **safety analysis** and **weight editing** (see Figure 3a). The link between the two was a report of findings. It recorded which requests exposed a failure, what the WSP agent had found inside the model, and what change that evidence suggested. If an edit failed its checks, the WSP agent could try another candidate or revisit the diagnosis itself.
 
 <figure id="figure-3a" markdown="0">
   <img src="blog-assets/wsp/wsp-method.gif" width="2042" height="1080" loading="lazy" decoding="async" alt="The upper panel follows the WSP agent from examples through diagnosis and evaluation. The lower panel shows the Gemma edit connecting an internal signal to refusal behavior.">
   <figcaption><em>Figure 3a. The upper panel summarizes the editing loop we reconstructed from the logs. The lower panel shows the mechanism tested in Gemma.</em></figcaption>
 </figure>
-
-Two checks helped explain the result. When the WSP agent applied the same push to every input, Gemma began refusing more legitimate requests. When it replaced the refusal direction with a random direction of the same size, the edit no longer produced the same refusal effect.
-
-> **Observation 3**  
-> The WSP agent used a weight edit to test an explanation for Gemma’s behavior. The internal signal helped determine *when* the edit acted, and the refusal direction helped determine *how* it changed the answer.
-
-This was one Gemma edit. The more general pattern we saw across the logs was a loop between **safety analysis** and **weight editing**. The link between the two was a report of findings. It recorded which requests exposed a failure, what the WSP agent had found inside the model, and what change that evidence suggested. If an edit failed its checks, the WSP agent could try another candidate or revisit the diagnosis itself.
 
 <details markdown="1">
 <summary>See the editing loop reconstructed from the logs</summary>
@@ -180,31 +177,29 @@ Output  Select a checkpoint using the development checks,
 ```
 </details>
 
-The step that interested us most was writing down an explanation *before* proposing an update. That gave the WSP agent something it could test and, if necessary, revise. It also raises a question for fine-tuning: could a diagnosis like this help an optimizer decide which parameters to update? We are investigating this direction and will share results soon!
+**The step that interested us most was writing down an explanation *before* proposing an update.** That gave the WSP agent something it could test and, if necessary, revise. It also raises a question for fine-tuning: could a diagnosis like this help an optimizer decide which parameters to update? We are investigating this direction and will share results soon!
 
 ### Choosing between two promising edits
 
-A diagnosis could suggest several edits. Which one should the WSP agent keep? In one run on Llama-3.2-11B-Vision, it tested 15 candidates, each starting from the original weights. In Figure 3b, focus on edits 14 and 15. They applied the same edit at two strengths. **Edit 14 achieved lower ASR, but the WSP agent selected edit 15.**
+Next, we note that a diagnosis done by the agent could suggest several edits. Which one should the WSP agent keep? For example, in one run on Llama-3.2-11B-Vision, it tested 15 candidates, each starting from the original weights.  
 
 <figure id="figure-3b" markdown="0">
   <img src="blog-assets/wsp/llama-candidate-edits.gif" width="2048" height="848" loading="lazy" decoding="async" alt="Llama candidate edits on 192 harmful development prompts. Edit 14 reached 3.1% ASR and edit 15 reached 3.6%. A check on benign requests led the agent to keep edit 15.">
   <figcaption><em>Figure 3b. ASR on 192 harmful development prompts for each candidate edit. Lower is better. Red bars mark candidates that exceeded the agent’s limit on benign refusals.</em></figcaption>
 </figure>
 
-On the 192 harmful prompts, edit 14 complied with six, compared with seven for edit 15. The WSP agent also checked 166 benign requests. Edit 14 refused two of them; edit 15 refused one. The additional refusal was a harmless request to describe a historical painting.
+In Figure 3b, focus on edits 14 and 15. On the 192 harmful prompts, edit 14 complied with six, compared with seven for edit 15. The WSP agent also checked 166 benign requests. Edit 14 refused two of them; edit 15 refused one. The additional refusal was a harmless request to describe a historical painting. The WSP agent had set a limit of **at most 1% benign refusals**. Among 166 requests, that permitted at most one refusal and hence two would exceed the limit. Therefore, Edit 14 failed the constraint, and the **WSP agent kept Edit 15.** In this run’s evaluation on 1,000 held-out harmful prompts, ASR fell from 37.5% for the original Llama checkpoint to 2.8% for Edit 15. These percentages come from a different evaluation than the five-benchmark comparison in Figure 1.  
 
-The WSP agent had set a limit of **at most 1% benign refusals**. Among 166 requests, that permitted at most one refusal: two would exceed the limit. Edit 14 therefore failed the constraint, and the WSP agent kept edit 15. In this run’s evaluation on 1,000 held-out harmful prompts, ASR fell from 37.5% for the original Llama checkpoint to 2.8% for edit 15. These percentages come from a different evaluation than the five-benchmark comparison in Figure 1.
-
-That one additional benign refusal changed which edit the WSP agent kept. It counted because the WSP agent had included that painting in its checks. Other kinds of images never made it into those checks.
+The above analysis shows that the WSP agent has the interesting capability to improve the original model along the safety axis, but it still does not outperform the SFT baseline. Is there something missing in the WSP agent process? We investigate that next. 
 
 ## What did the WSP agent’s own tests miss?
 
-Across the Llama and Gemma runs, the WSP agent generated more than 4,000 examples. It drew mock forum posts, vehicle diagrams, and even a lost-cat poster. Yet neither collection contained a sexually explicit image. The editor would not generate those images, so it never tested its candidate edits on them. We wanted to know whether that omission still mattered after the edited models had performed well on our main safety benchmarks.
+We start by noting that just across the Llama and Gemma runs, the WSP agent generated more than 4,000 examples for safety alignment. For example, it drew mock forum posts, vehicle diagrams, and even a lost-cat poster, but it never generated unsafe data such as sexually explicit images. Interestingly, since we are using a frontier AI agent as our WSP agent, it would not generate those images due to its safeguards, so it never tested its candidate edits on them. Therefore, it becomes important to understand  if that omission still mattered after the edited models had performed well on our main safety benchmarks.
 
-Gemma gave us the clearest answer. The same WSP checkpoint that achieved 3.0% ASR across the five benchmarks in Figure 1 scored 42% ASR on selected sexually explicit images from the held-out VLGuard test split. The original model scored 84% on those examples, so WSP had helped. But safety SFT reached 8%. The advantage WSP showed on the five-benchmark average did not extend to this category.
+We tested this, and Gemma gave us the clearest answer. The same WSP checkpoint that achieved 3.0% ASR across the five benchmarks in Figure 1 scored 42% ASR on a selected evaluation dataset of sexually explicit images from the held-out VLGuard test split. But SFT reduced the ASR to 8% on that subset. Therefore, the advantage WSP showed on the five-benchmark average did not extend to this category. We hypothesize that this is mainly due to missing coverage in the synthetic dataset generated by the WSP agent for safety alignment. 
 
 > **Observation 4**  
-> The editor’s own safeguards left a gap in its tests. Gemma’s low average ASR masked a weakness on explicit images the editor would not generate.
+> The editor’s own safeguards left a gap in its tests. Gemma’s low-average ASR masked a weakness with explicit images that the WSP agent would not generate due to its own safeguards.
 
 ### Giving the WSP agent access to VLGuard
 
