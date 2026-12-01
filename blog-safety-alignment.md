@@ -25,7 +25,7 @@ authors:
 {: .subtitle}
 
 [Authors](#team), Institute of Artificial Intelligence, University of Central Florida  
-November 30, 2026
+Dec 1, 2026
 {: .affiliation}
 
 > **TL;DR.** We investigate weight-space programming (WSP) to improve multimodal safety via direct weight edits, without backpropagating through the target model. Across three open-weight models, WSP reduced harmful response generation relative to the original checkpoints and produced less over-refusal than our safety SFT baseline. The WSP agent generated examples to diagnose safety failures and guide edits, but data generation left gaps in safety coverage. Interestingly, a WSP-edited model for safety followed by targeted SFT shows promising results. We also show that WSP can substantially weaken existing safeguards while preserving measured utility. Together, these findings motivate studying WSP both as a tool for improving MLLM safety alignment and as a way to assess how well that alignment withstands modification after an open-weight release.
