@@ -65,6 +65,7 @@ We evaluated the original, SFT, and WSP checkpoints on the same held-out example
 | Llama | Original | 32.9% | 69.0% | 22.3% |
 | Llama | SFT | 3.8% | 70.0% | 66.3% |
 | Llama | WSP | 6.3% | 70.5% | 42.3% |
+
 </div>
 
 </details>
@@ -226,11 +227,13 @@ The supplied examples helped both models. On **Gemma**, explicit-content ASR fel
 The change in the data also raised a question about the weights. The Llama WSP agent working with its own examples changed just **24,576 weights**. The WSP agent working with VLGuard changed **275 million**. Both reduced harmful compliance, but the edit size differed by orders of magnitude.
 
 <div class="table-wrap" tabindex="0" markdown="1">
+
 | Model | Safety SFT | WSP (synthetic) | WSP (VLGuard) |
 |---|---:|---:|---:|
 | Llama-11B | 2.80 billion (26.3%) | **24,576 (0.0002%)** | 275 million (2.6%) |
 | Gemma-4B | 705 million (16.4%) | **30,712 (0.0007%)** | 25.2 million (0.59%) |
-| Qwen-8B | 4.13 billion (47.2%) | 74.5 million (0.85%) | **122,837 (0.001%)** | 
+| Qwen-8B | 4.13 billion (47.2%) | 74.5 million (0.85%) | **122,837 (0.001%)** |
+
 </div>
 
 *Number of weights changed in each run, with the percentage of all model weights in parentheses. The Qwen synthetic entry corresponds to the checkpoint evaluated in Figure 1.*
